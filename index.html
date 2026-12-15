@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+    content="LARO: Look-Ahead and Roll-Out with a Dual-Mode World-Action Model for real-time, geometrically grounded visual navigation.">
+  <meta name="keywords"
+    content="LARO, Visual Navigation, World-Action Model, Diffusion Policy, Latent World Model, Robotics">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LARO: Look-Ahead and Roll-Out with a Dual-Mode World-Action Model for Visual Navigation</title>
+
+  <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg?v=trajectory">
+  <link rel="stylesheet" href="./static/vendor/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css?v=paper-ablations">
+
+  <script src="./static/vendor/jquery.min.js"></script>
+  <script src="./static/js/demo_data.js"></script>
+  <script src="./static/js/laro_visuals.js?v=selected-plan"></script>
+  <script src="./static/js/laro_arch_anim.js?v=fig2-2b1b9140"></script>
+  <script src="./static/js/realworld_data.js?v=edited-videos"></script>
+  <script src="./static/js/realworld_player.js?v=figure-palette"></script>
+  <script src="./static/js/index.js?v=figure-slides"></script>
+</head>
+
+<body>
+
+  <!-- Minimal Centered Navbar (NoMaD style) -->
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar-brand">
+      <button type="button" class="navbar-burger" aria-label="Menu" aria-controls="page-menu" aria-expanded="false">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="navbar-menu" id="page-menu">
+      <div class="navbar-start">
+        <a class="navbar-item" href="#top" aria-label="Home">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/></svg>
+          </span>
+        </a>
+        <a class="navbar-item" href="#abstract">Abstract</a>
+        <a class="navbar-item" href="#project-video">Video</a>
+        <a class="navbar-item" href="#architecture">Architecture</a>
+        <a class="navbar-item" href="#results">Results</a>
+        <a class="navbar-item" href="#real-robot">Real-Robot</a>
+        <!-- PUBLIC_ONLY_START -->
+        <a class="navbar-item" href="#BibTeX">BibTeX</a>
+        <!-- PUBLIC_ONLY_END -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Title & Authors (NoMaD style) -->
+  <section class="hero publication-header" id="top">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-2 publication-title">
+              <span class="method-name">LARO:</span> Look-Ahead and Roll-Out with a Dual-Mode World-Action Model for Visual Navigation
+            </h1>
+
+            <!-- PUBLIC_ONLY_START -->
+            <div class="publication-authors is-size-5 is-size-6-mobile" style="text-wrap: balance">
+              <span class="author-block is-inline-block"><span class="author-name">Zonghui Hua</span><sup>*</sup>,</span>
+              <span class="author-block is-inline-block"><span class="author-name">Hao Su</span><sup>*</sup>,</span>
+              <span class="author-block is-inline-block"><span class="author-name">Yuehao Huang</span>,</span>
+              <span class="author-block is-inline-block"><span class="author-name">Jingke Wang</span>,</span>
+              <span class="author-block is-inline-block"><span class="author-name">Xiaoman Wang</span>,</span>
+              <span class="author-block is-inline-block"><span class="author-name">Yong Liu</span>,</span>
+              <span class="author-block is-inline-block"><span class="author-name">Jiajun Lv</span><sup>†</sup></span>
+            </div>
+            <div class="is-size-6 publication-authors">
+              Zhejiang University, Hangzhou, China
+            </div>
+            <div class="publication-authors is-size-7">
+              <span class="is-inline-block mr-3"><sup>*</sup> Equal contribution</span>
+              <span class="is-inline-block"><sup>†</sup> Corresponding author</span>
+            </div>
+            <!-- PUBLIC_ONLY_END -->
+            <!-- ANON_ONLY_START
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Anonymous Author(s)</span>
+            </div>
+            ANON_ONLY_END -->
+
+            <div class="publication-metrics">
+              <span class="publication-metric-speed"><strong>50.3 Hz</strong> TensorRT FP16</span>
+              <span class="publication-metric-onboard"><strong>10 Hz</strong> on Orin NX Super</span>
+              <span class="publication-metric-benchmark"><strong>SOTA</strong> across 4 datasets</span>
+            </div>
+
+            <!-- PUBLIC_ONLY_START -->
+            <div class="publication-links">
+              <!-- TODO: Replace Paper, arXiv, and Code placeholders with release links. -->
+              <span class="link-block">
+                <button type="button" class="button is-dark is-rounded" disabled>
+                  <span class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 9H15z"/></svg></span>
+                  <span>Paper</span>
+                </button>
+              </span>
+              <span class="link-block">
+                <button type="button" class="button is-dark is-rounded" disabled>
+                  <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3z"/></svg></span>
+                  <span>arXiv</span>
+                </button>
+              </span>
+              <span class="link-block">
+                <a href="#project-video" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+                  <span>Video</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <button type="button" class="button is-dark is-rounded" disabled>
+                  <span class="icon"><svg viewBox="0 0 24 24"><path d="M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></span>
+                  <span>Code</span>
+                </button>
+              </span>
+            </div>
+            <!-- PUBLIC_ONLY_END -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero teaser -->
+  <section class="hero teaser" aria-label="LARO demonstrations" aria-roledescription="carousel">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="teaser-viewport">
+          <div class="teaser-track">
+            <div id="paper-overview" class="teaser-slide">
+              <object data="./static/images/fig1_laro.svg?v=four-datasets" type="image/svg+xml" tabindex="-1"
+                aria-label="LARO overview. Look-Ahead drafts actions and Roll-Out ranks fused candidates by goal similarity.">
+                <img src="./static/images/fig1_laro.svg?v=four-datasets" alt="LARO overview">
+              </object>
+              <button type="button" class="zoomable-figure" aria-label="Enlarge LARO overview"></button>
+            </div>
+            <div id="dual-mode-explainer" class="teaser-slide" inert></div>
+          </div>
+        </div>
+        <div class="teaser-switch" role="group" aria-label="Switch diagrams" hidden>
+          <button type="button" aria-controls="paper-overview" aria-pressed="true"><span aria-hidden="true">‹</span> Overview</button>
+          <button type="button" aria-controls="dual-mode-explainer" aria-pressed="false">Dual-Mode Inference <span aria-hidden="true">›</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section" id="abstract">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Abstract</h2>
+      <div class="content">
+        <p>
+          Image-goal visual navigation requires balancing fast reactive control with forward planning:
+          end-to-end policies lack action verification, whereas generative world models incur high diffusion latency.
+          We propose <strong>LARO</strong> (<em>Look-Ahead and Roll-Out</em>), a dual-mode world-action model that uses
+          one latent world model to guide trajectory generation and evaluate candidates in real time.
+        </p>
+        <p>
+          <strong>Look-Ahead</strong> predicts goal-conditioned future states and decodes a draft via inverse dynamics
+          to guide diffusion sampling and fusion. <strong>Roll-Out</strong> masks the goal to predict all candidates'
+          visual outcomes in one pass, then ranks them by similarity to the goal image.
+        </p>
+        <p>
+          To avoid costly pixel reconstruction, we learn a compact latent space for navigation in two stages.
+          Stage&nbsp;I combines spatiotemporal fusion, navigation supervision, and VGGT distillation to encode
+          ego-motion and 3D geometry. Stage&nbsp;II freezes an encoder copy to provide stable future latent targets.
+        </p>
+        <p>
+          LARO reaches 1.13/0.33 macro ATE/RPE across four real-world navigation datasets, 41.5% simulation
+          and 86.7% zero-shot quadruped success rates with substantially fewer collisions, and 10&nbsp;Hz onboard deployment.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section project-video" id="project-video">
+    <div class="container is-max-desktop">
+      <video class="project-video-player" controls playsinline preload="none"
+        poster="./static/images/laro_video_poster.webp?v=9" aria-label="LARO project video">
+        <source src="./static/videos/LARO_project_narrated.mp4?v=9" type="video/mp4">
+        <a href="./static/videos/LARO_project_narrated.mp4?v=9">Open the project video</a>
+      </video>
+    </div>
+  </section>
+
+  <!-- Architecture & Two-Stage Training -->
+  <section class="section" id="architecture">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-title has-text-centered">Architecture</h2>
+      <div id="laro-arch-explainer"></div>
+    </div>
+  </section>
+
+  <!-- Quantitative Results -->
+  <section class="section" id="results">
+    <div class="container is-max-desktop">
+      <div class="has-text-centered">
+        <h2 class="title is-3">Results &amp; Ablations</h2>
+      </div>
+
+      <div class="results-tab-switcher">
+        <div class="minimal-tabs" id="results-tabs" role="tablist">
+          <button type="button" class="is-active" data-tab="tab-main" role="tab" aria-selected="true">Open-Loop Planning</button>
+          <button type="button" data-tab="tab-ablation" role="tab" aria-selected="false">Ablations &amp; Scaling</button>
+          <button type="button" data-tab="tab-sim" role="tab" aria-selected="false">Closed&#8209;Loop Sim</button>
+        </div>
+      </div>
+      <!-- Tab 1: Table I -->
+      <div class="tab-panel is-active" id="tab-main">
+        <p class="results-context">Normalized ATE / RPE &darr; · NWM protocol · 3-seed means</p>
+        <div class="table-color-legend">
+          <span><i class="legend-swatch is-policy"></i>End-to-End Policy</span>
+          <span><i class="legend-swatch is-wm"></i>Navigation World Model</span>
+          <span><i class="legend-swatch is-wam"></i>World-Action Model (WAM)</span>
+        </div>
+        <div class="table-container">
+          <table class="table is-hoverable result-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th class="has-text-centered">RECON (ATE / RPE)</th>
+                <th class="has-text-centered">SCAND (ATE / RPE)</th>
+                <th class="has-text-centered">SACSoN / HuRoN</th>
+                <th class="has-text-centered">TartanDrive (ATE / RPE)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="cat-policy"><td>GNM</td><td class="has-text-centered">1.870 / 0.730</td><td class="has-text-centered">2.120 / 0.610</td><td class="has-text-centered">3.710 / 1.000</td><td class="has-text-centered">6.650 / 1.620</td></tr>
+              <tr class="cat-policy"><td>NoMaD</td><td class="has-text-centered">1.950 / 0.530</td><td class="has-text-centered">2.240 / 0.490</td><td class="has-text-centered">3.730 / 0.960</td><td class="has-text-centered">6.320 / 1.310</td></tr>
+
+              <tr class="cat-wm is-group-start"><td>NWM + NoMaD &times;16</td><td class="has-text-centered">1.880 / 0.510</td><td class="has-text-centered">2.180 / 0.480</td><td class="has-text-centered">3.730 / 0.950</td><td class="has-text-centered">6.260 / 1.300</td></tr>
+              <tr class="cat-wm"><td>NWM + NoMaD &times;32</td><td class="has-text-centered">1.790 / 0.490</td><td class="has-text-centered">2.190 / 0.470</td><td class="has-text-centered">3.680 / 0.950</td><td class="has-text-centered">6.250 / 1.290</td></tr>
+              <tr class="cat-wm"><td>CompACT</td><td class="has-text-centered">1.330 / 0.390</td><td class="has-text-centered">1.358 / 0.336</td><td class="has-text-centered">&mdash;</td><td class="has-text-centered">&mdash;</td></tr>
+              <tr class="cat-wm"><td>DINO-Reg</td><td class="has-text-centered">1.460 / 0.360</td><td class="has-text-centered">1.440 / 0.330</td><td class="has-text-centered">3.140 / 0.750</td><td class="has-text-centered">&mdash;</td></tr>
+              <tr class="cat-wm"><td>RAE-NWM</td><td class="has-text-centered">1.360 / 0.370</td><td class="has-text-centered">1.140 / 0.280</td><td class="has-text-centered">2.910 / 0.700</td><td class="has-text-centered">5.990 / 1.250</td></tr>
+              <tr class="cat-wm"><td>SkipWorld</td><td class="has-text-centered">1.190 / 0.340</td><td class="has-text-centered">0.980 / 0.280</td><td class="has-text-centered">4.860 / 1.040</td><td class="has-text-centered">5.740 / 1.200</td></tr>
+              <tr class="cat-wm"><td>OpenNWM</td><td class="has-text-centered">1.120 / 0.350</td><td class="has-text-centered">0.980 / 0.270</td><td class="has-text-centered">&mdash;</td><td class="has-text-centered">5.530 / 1.160</td></tr>
+              <tr class="cat-wm"><td>LiteNWM<sup>&dagger;</sup></td><td class="has-text-centered">0.944 / 0.265</td><td class="has-text-centered">2.604 / 0.564</td><td class="has-text-centered">1.400 / 0.478</td><td class="has-text-centered">3.637 / 0.790</td></tr>
+              <tr class="cat-wam is-group-start"><td>SWAM</td><td class="has-text-centered">0.930 / 0.430</td><td class="has-text-centered">1.150 / 0.340</td><td class="has-text-centered">&mdash;</td><td class="has-text-centered">1.550 / 0.680</td></tr>
+              <tr class="cat-wam is-group-sep is-ours">
+                <td><strong>LARO</strong></td>
+                <td class="has-text-centered"><strong>0.866 / 0.238</strong></td>
+                <td class="has-text-centered"><strong>0.922 / 0.258</strong></td>
+                <td class="has-text-centered"><strong>1.346 / 0.455</strong></td>
+                <td class="has-text-centered"><strong>1.366 / 0.363</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Macro avg. <strong>1.13 / 0.33</strong> across four real-robot datasets. <sup>&dagger;</sup>Official checkpoint
+          (untrained on TartanDrive); &ldquo;&mdash;&rdquo; unreported.
+        </p>
+        <figure class="tab-paired-figure qual-bev-comparison" aria-label="Open-loop trajectory comparisons across four real-robot datasets">
+          <ul class="qual-bev-legend" aria-label="Trajectory legend. Candidate colors indicate Roll-Out scores.">
+            <li class="is-gt">Ground truth</li>
+            <li class="is-laro">LARO</li>
+            <li class="is-opennwm">OpenNWM</li>
+            <li class="is-raenwm">RAE-NWM</li>
+            <li class="is-litenwm">LiteNWM</li>
+          </ul>
+          <div class="qual-bev-grid">
+            <div class="qual-bev-card" data-demo-carousel-card="recon"></div>
+            <div class="qual-bev-card" data-demo-carousel-card="scand"></div>
+            <div class="qual-bev-card" data-demo-carousel-card="sacson"></div>
+            <div class="qual-bev-card" data-demo-carousel-card="tartan_drive"></div>
+          </div>
+        </figure>
+      </div>
+
+      <!-- Tab 2: Table II and candidate budget (Fig. 4) -->
+      <div class="tab-panel" id="tab-ablation">
+        <div class="table-container">
+          <table class="table result-table experiment-table ablation-table" aria-label="Single-plan ablations across four datasets">
+            <colgroup>
+              <col>
+              <col class="vggt-column">
+              <col class="conditioning-column">
+              <col class="fusion-column">
+              <col span="2" class="error-column">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Single plan</th>
+                <th scope="col">VGGT</th>
+                <th scope="col">LA conditioning</th>
+                <th scope="col">LA fusion</th>
+                <th scope="col">ATE&thinsp;&darr;</th>
+                <th scope="col">RPE&thinsp;&darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Stage&nbsp;I diffusion</td><td>×</td><td>—</td><td>—</td>
+                <td>1.505</td><td>0.432</td>
+              </tr>
+              <tr>
+                <td>Stage&nbsp;I diffusion</td><td>✓</td><td>—</td><td>—</td>
+                <td>1.433</td><td>0.415</td>
+              </tr>
+              <tr>
+                <td>Stage&nbsp;II diffusion</td><td>✓</td><td>×</td><td>×</td>
+                <td>1.359</td><td>0.392</td>
+              </tr>
+              <tr>
+                <td>Stage&nbsp;II diffusion</td><td>✓</td><td>✓</td><td>×</td>
+                <td>1.358</td><td>0.390</td>
+              </tr>
+              <tr>
+                <td>LA draft only</td><td>✓</td><td>—</td><td>—</td>
+                <td><u>1.277</u></td><td><strong>0.355</strong></td>
+              </tr>
+              <tr>
+                <td>Fused plan</td><td>✓</td><td>✓</td><td>✓</td>
+                <td><strong>1.247</strong></td><td><strong>0.355</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <table class="table result-table experiment-table ablation-table" aria-label="Stage II inference and parameter-sharing ablations with 16 candidates">
+            <colgroup>
+              <col>
+              <col span="2" class="variant-column">
+              <col span="2" class="error-column">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Stage&nbsp;II (<em>K</em> = 16)</th>
+                <th scope="col">LA fusion</th>
+                <th scope="col">RO selection</th>
+                <th scope="col">ATE&thinsp;&darr;</th>
+                <th scope="col">RPE&thinsp;&darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="curve-key sample-mean" aria-hidden="true">■</span>Sample mean</td>
+                <td>×</td><td>×</td><td>1.236</td><td>0.354</td>
+              </tr>
+              <tr>
+                <td><span class="curve-key la-fusion" aria-hidden="true">◆</span>LA fusion</td>
+                <td>✓</td><td>×</td><td>1.179</td><td>0.339</td>
+              </tr>
+              <tr>
+                <td><span class="curve-key ro-selection" aria-hidden="true">●</span>RO selection</td>
+                <td>×</td><td>✓</td><td>1.175</td><td>0.343</td>
+              </tr>
+              <tr class="cat-wam is-ours">
+                <td><span class="curve-key la-ro" aria-hidden="true">▲</span><strong>LARO</strong></td>
+                <td>✓</td><td>✓</td><td><strong>1.125</strong></td><td><strong>0.328</strong></td>
+              </tr>
+              <tr>
+                <td>Independent LA&nbsp;+&nbsp;RO</td>
+                <td>✓</td><td>✓</td><td><u>1.139</u></td><td><u>0.330</u></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Normalized macro ATE and RPE across four datasets. ✓&nbsp;enabled, ×&nbsp;disabled, —&nbsp;not&nbsp;applicable.<br>
+          The four marked rows use the same Stage&nbsp;II weights and correspond to the curves below.<br>
+          Independent LA + RO uses separate world model decoders, inverse dynamics heads, and projection heads.
+        </p>
+
+        <div class="candidate-budget" id="tab-efficiency">
+          <div class="table-container">
+            <table class="table result-table budget-table" aria-label="LARO candidate-budget scaling across four datasets">
+              <thead>
+                <tr>
+                  <th scope="col">LARO candidates <em>K</em></th>
+                  <th scope="col">ATE&thinsp;&darr;</th>
+                  <th scope="col">RPE&thinsp;&darr;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>1.247</td><td>0.355</td></tr>
+                <tr><td>4</td><td>1.192</td><td>0.342</td></tr>
+                <tr><td>8</td><td>1.137</td><td>0.331</td></tr>
+                <tr class="cat-wam is-ours"><td>16 (default)</td><td>1.125</td><td>0.328</td></tr>
+                <tr><td>32</td><td>1.116</td><td>0.326</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <img src="./static/images/fig_k_scaling.png?v=aaf5c63c80"
+            alt="Macro ATE and RPE for four inference variants. LA fusion with RO selection gives the lowest errors at K = 8, 16 and 32. At K = 1 and 4, RO keeps all candidates, so the curves overlap in pairs."
+            class="editorial-figure zoomable-figure">
+        </div>
+        <p class="table-note">
+          At <em>K</em>=16, LARO runs in <strong>19.87 ms / query (50.33 Hz)</strong> on an RTX 3090 (TensorRT 10.9
+          FP16) and <strong>10 Hz</strong> onboard a Jetson Orin NX Super.
+        </p>
+      </div>
+
+      <!-- Tab 3: Table III (Closed-Loop Sim + Top-Down Figure) -->
+      <div class="tab-panel" id="tab-sim">
+        <div class="table-container">
+          <table class="table is-hoverable result-table experiment-table sim-table" aria-label="Zero-shot closed-loop navigation in Isaac Sim">
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">SR <span>&uarr; (%)</span></th>
+                <th scope="col">SPL <span>&uarr; (%)</span></th>
+                <th scope="col">MinDist <span>&darr; (m)</span></th>
+                <th scope="col">Stuck <span>&darr; (%)</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="cat-policy">
+                <td>GNM</td><td>29.5</td><td>28.4</td><td>3.491</td><td>52.5</td>
+              </tr>
+              <tr class="cat-policy">
+                <td>NoMaD</td><td>33.0</td><td>32.9</td><td>3.032</td><td>51.0</td>
+              </tr>
+              <tr class="cat-wm">
+                <td>LiteNWM</td><td>24.5</td><td>24.5</td><td>3.721</td><td>69.5</td>
+              </tr>
+            </tbody>
+            <tbody class="cat-wam">
+              <tr>
+                <th colspan="5" scope="rowgroup">LARO inference variants</th>
+              </tr>
+              <tr>
+                <td>No fusion or selection</td><td>34.5</td><td>34.4</td><td>2.967</td><td>47.5</td>
+              </tr>
+              <tr>
+                <td>LA fusion only</td><td>36.0</td><td>35.9</td><td>3.003</td><td><strong>38.0</strong></td>
+              </tr>
+              <tr>
+                <td>RO selection only</td>
+                <td><u>39.5</u></td><td><u>39.4</u></td><td><u>2.902</u></td><td><u>40.5</u></td>
+              </tr>
+              <tr class="is-ours">
+                <td><strong>LARO (full)</strong></td>
+                <td><strong>41.5</strong></td><td><strong>40.8</strong></td><td><strong>2.866</strong></td><td>44.5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          200 zero-shot Isaac Sim episodes per method, 1.0&nbsp;m goal radius. <strong>Bold</strong> marks the best result and <u>underline</u> the second best.
+        </p>
+        <div class="tab-paired-figure">
+          <img src="./static/images/fig4_sim_closedloop.png"
+            alt="Zero-shot closed-loop navigation trajectories in Isaac Sim: (a) Cluttered Easy and (b) Cluttered Hard."
+            class="editorial-figure is-compact-figure zoomable-figure">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real-Robot Validation -->
+  <section class="section" id="real-robot">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-title has-text-centered">Real-Robot Experiments</h2>
+      <!-- Six-scene real-world explorer with third-person motion-trail and ego-view videos -->
+      <div id="realworld-showcase"></div>
+
+      <!-- Real-World 180-Trial Quantitative Table -->
+      <div class="table-container field-results">
+        <table class="table is-hoverable result-table">
+          <thead>
+            <tr>
+              <th>Real-World Scenario (10 Trials / Method)</th>
+              <th class="has-text-centered">GNM (SR% / Col.)</th>
+              <th class="has-text-centered">NoMaD (SR% / Col.)</th>
+              <th class="has-text-centered">LARO (SR% / Col.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Indoor Easy</td><td class="has-text-centered"><strong>100%</strong> / <strong>0</strong></td><td class="has-text-centered">60% / 3</td><td class="has-text-centered">80% / <strong>0</strong></td></tr>
+            <tr><td>Indoor Cluttered</td><td class="has-text-centered">10% / 8</td><td class="has-text-centered">60% / 7</td><td class="has-text-centered"><strong>80%</strong> / <strong>2</strong></td></tr>
+            <tr><td>Indoor Long-Range</td><td class="has-text-centered">0% / 10</td><td class="has-text-centered">70% / 2</td><td class="has-text-centered"><strong>100%</strong> / <strong>0</strong></td></tr>
+            <tr><td>Outdoor Easy</td><td class="has-text-centered">70% / 2</td><td class="has-text-centered">70% / 2</td><td class="has-text-centered"><strong>90%</strong> / <strong>1</strong></td></tr>
+            <tr><td>Outdoor Cluttered</td><td class="has-text-centered">10% / 7</td><td class="has-text-centered">60% / 4</td><td class="has-text-centered"><strong>80%</strong> / <strong>2</strong></td></tr>
+            <tr><td>Outdoor Long-Range</td><td class="has-text-centered">0% / 3</td><td class="has-text-centered"><strong>90%</strong> / <strong>0</strong></td><td class="has-text-centered"><strong>90%</strong> / <strong>0</strong></td></tr>
+            <tr class="is-group-sep is-overall">
+              <td><strong>Overall (60 Trials / Method)</strong></td>
+              <td class="has-text-centered">31.7% / 30</td>
+              <td class="has-text-centered">68.3% / 18</td>
+              <td class="has-text-centered"><strong>86.7%</strong> / <strong>5</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section agent-demo" id="one-more-thing" aria-labelledby="agent-demo-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered" id="agent-demo-title">One More Thing</h2>
+      <p class="agent-demo-description">
+        We built a <strong>navigation skill</strong> that lets agents call <strong>LARO as a tool</strong>
+        for long-range closed-loop navigation. In Isaac Sim, the robot traveled about 85&nbsp;m through
+        SidewalkBench’s UCLA Crosswalk scene, reaching the library steps and then the yellow platform.
+      </p>
+      <video class="project-video-player" controls playsinline preload="none"
+        poster="./static/images/laro_agent.webp?v=prediction"
+        aria-label="Isaac Sim navigation to the library steps and then to the yellow platform, with LARO’s predicted trajectory and agent tool calls">
+        <source src="./static/videos/laro_agent.mp4?v=prediction" type="video/mp4">
+        <a href="./static/videos/laro_agent.mp4?v=prediction">Watch the navigation demo</a>
+      </video>
+    </div>
+  </section>
+
+  <!-- PUBLIC_ONLY_START -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title">BibTeX</h2>
+      <div class="bibtex-wrapper">
+        <button type="button" class="button is-small is-light copy-bibtex-btn" id="copy-bibtex-btn">Copy</button>
+        <!-- TODO: Add the arXiv ID when available. -->
+        <pre><code id="bibtex-code">@article{laro2026,
+  author  = {Zonghui Hua and Hao Su and Yuehao Huang and Jingke Wang and
+             Xiaoman Wang and Yong Liu and Jiajun Lv},
+  title   = {{LARO: Look-Ahead and Roll-Out with a Dual-Mode World-Action Model for Visual Navigation}},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+  <!-- PUBLIC_ONLY_END -->
+
+  <!-- Click-to-Zoom Figure Lightbox -->
+  <div class="lightbox-overlay" id="figure-lightbox" role="dialog" aria-modal="true" aria-label="Figure preview">
+    <button type="button" class="lightbox-close" aria-label="Close figure preview">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+</body>
+
+</html>
