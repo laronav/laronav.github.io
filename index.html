@@ -12,7 +12,7 @@
 
   <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg?v=trajectory">
   <link rel="stylesheet" href="./static/vendor/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/index.css?v=paper-ablations">
+  <link rel="stylesheet" href="./static/css/index.css?v=ablation-columns">
 
   <script src="./static/vendor/jquery.min.js"></script>
   <script src="./static/js/demo_data.js"></script>
@@ -282,16 +282,13 @@
           <table class="table result-table experiment-table ablation-table" aria-label="Single-plan ablations across four datasets">
             <colgroup>
               <col>
-              <col class="vggt-column">
-              <col class="conditioning-column">
-              <col class="fusion-column">
+              <col span="2" class="variant-column">
               <col span="2" class="error-column">
             </colgroup>
             <thead>
               <tr>
                 <th scope="col">Single plan</th>
                 <th scope="col">VGGT</th>
-                <th scope="col">LA conditioning</th>
                 <th scope="col">LA fusion</th>
                 <th scope="col">ATE&thinsp;&darr;</th>
                 <th scope="col">RPE&thinsp;&darr;</th>
@@ -299,27 +296,23 @@
             </thead>
             <tbody>
               <tr>
-                <td>Stage&nbsp;I diffusion</td><td>×</td><td>—</td><td>—</td>
+                <td>Stage&nbsp;I diffusion</td><td>×</td><td>—</td>
                 <td>1.505</td><td>0.432</td>
               </tr>
               <tr>
-                <td>Stage&nbsp;I diffusion</td><td>✓</td><td>—</td><td>—</td>
+                <td>Stage&nbsp;I diffusion</td><td>✓</td><td>—</td>
                 <td>1.433</td><td>0.415</td>
               </tr>
               <tr>
-                <td>Stage&nbsp;II diffusion</td><td>✓</td><td>×</td><td>×</td>
+                <td>Stage&nbsp;II diffusion</td><td>✓</td><td>×</td>
                 <td>1.359</td><td>0.392</td>
               </tr>
               <tr>
-                <td>Stage&nbsp;II diffusion</td><td>✓</td><td>✓</td><td>×</td>
-                <td>1.358</td><td>0.390</td>
-              </tr>
-              <tr>
-                <td>LA draft only</td><td>✓</td><td>—</td><td>—</td>
+                <td>LA draft only</td><td>✓</td><td>—</td>
                 <td><u>1.277</u></td><td><strong>0.355</strong></td>
               </tr>
               <tr>
-                <td>Fused plan</td><td>✓</td><td>✓</td><td>✓</td>
+                <td>Fused plan</td><td>✓</td><td>✓</td>
                 <td><strong>1.247</strong></td><td><strong>0.355</strong></td>
               </tr>
             </tbody>
@@ -365,8 +358,11 @@
         </div>
         <p class="table-note">
           Normalized macro ATE and RPE across four datasets. ✓&nbsp;enabled, ×&nbsp;disabled, —&nbsp;not&nbsp;applicable.<br>
-          The four marked rows use the same Stage&nbsp;II weights and correspond to the curves below.<br>
-          Independent LA + RO uses separate world model decoders, inverse dynamics heads, and projection heads.
+          The four marked rows use the same Stage&nbsp;II weights and correspond to the curves below.
+        </p>
+        <p class="table-note">
+          <em>VGGT</em> denotes geometric distillation. The <em>LA draft</em> is the action sequence decoded from predicted latent states via inverse dynamics.
+          <em>LA fusion</em> averages each diffusion sample with the draft. <em>RO selection</em> averages the four highest-scoring candidates.
         </p>
 
         <div class="candidate-budget" id="tab-efficiency">

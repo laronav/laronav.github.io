@@ -754,9 +754,6 @@ body {
   border-bottom: 1px solid var(--neutral-line);
 }
 
-.ablation-table .vggt-column { width: 12%; }
-.ablation-table .conditioning-column { width: 22%; }
-.ablation-table .fusion-column { width: 14%; }
 .ablation-table .variant-column { width: 18%; }
 .ablation-table .error-column { width: 14%; }
 
@@ -1348,7 +1345,6 @@ body {
     padding-inline: .05rem;
   }
 
-  .ablation-table .conditioning-column { width: 26%; }
   .ablation-table .error-column { width: 13%; }
 
   .sim-table thead th span {
