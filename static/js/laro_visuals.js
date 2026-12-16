@@ -1200,7 +1200,13 @@
       var dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
       if (isPlaying) {
-        simTime = (simTime + dt) % TOTAL_DURATION;
+        simTime += dt;
+        if (simTime >= TOTAL_DURATION) {
+          mountEl.dispatchEvent(new Event('inferencecycleend'));
+          // The slideshow can hide this panel synchronously at the end of a pass.
+          if (mountEl.inert) return;
+          simTime %= TOTAL_DURATION;
+        }
         updateVisuals(simTime);
       }
       frameId = global.requestAnimationFrame(tick);

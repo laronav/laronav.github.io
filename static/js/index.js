@@ -24,8 +24,7 @@ function initTeaserSlides(setInferenceVisible) {
     });
   }
 
-  function selectPage(index) {
-    autoAdvance = false;
+  function showPage(index) {
     if (index === current) return;
     current = index;
     track.classList.toggle('show-inference', current === 1);
@@ -40,6 +39,11 @@ function initTeaserSlides(setInferenceVisible) {
     setInferenceVisible(current === 1);
   }
 
+  function selectPage(index) {
+    autoAdvance = false;
+    showPage(index);
+  }
+
   // Follow the SVG's own timeline, including pauses while the page is hidden.
   function bindOverview() {
     var doc = overview.contentDocument;
@@ -48,9 +52,12 @@ function initTeaserSlides(setInferenceVisible) {
     animations = doc.getAnimations();
     syncOverview();
     firstStep.addEventListener('animationiteration', function () {
-      if (autoAdvance) selectPage(1);
+      if (autoAdvance) showPage(1);
     }, { once: true });
   }
+  pages[1].addEventListener('inferencecycleend', function () {
+    if (autoAdvance) selectPage(0);
+  }, { once: true });
   if (overview.contentDocument && overview.contentDocument.getElementById('goal-frame')) {
     bindOverview();
   } else {
@@ -66,7 +73,9 @@ function initTeaserSlides(setInferenceVisible) {
   buttons.forEach(function (button, index) {
     button.addEventListener('click', function () { selectPage(index); });
   });
-  pages[0].addEventListener('click', function () { autoAdvance = false; });
+  track.addEventListener('click', function (event) {
+    if (event.target.closest('button')) autoAdvance = false;
+  });
   var teaser = track.closest('.teaser');
   teaser.addEventListener('focusin', function () { autoAdvance = false; });
   teaser.addEventListener('keydown', function (event) {
